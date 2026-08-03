@@ -1,0 +1,8 @@
+using WindowsGSH.Core.Modules;
+namespace WindowsGSH.Modules.ForgeMC;
+internal static class ExistingInstallImport
+{
+    public static bool CanImport(IGameServerModule module,string path){if(string.IsNullOrWhiteSpace(path)||!Directory.Exists(path))return false;var root=Resolve(path);return File.Exists(Path.Combine(root,"run.bat"))||Directory.EnumerateFiles(root,"forge*.jar",SearchOption.TopDirectoryOnly).Any();}
+    public static Task<ModuleExistingServerImportProbe> PreviewAsync(IGameServerModule module,string path,CancellationToken token){token.ThrowIfCancellationRequested();var source=Path.GetFullPath(path);var install=Resolve(source);var settings=ServerProperties.Read(install);settings["forge.launchMode"]=File.Exists(Path.Combine(install,"run.bat"))?"Modern":"LegacyJar";var jar=Directory.EnumerateFiles(install,"forge*.jar",SearchOption.TopDirectoryOnly).FirstOrDefault(x=>!Path.GetFileName(x).Contains("installer",StringComparison.OrdinalIgnoreCase));if(jar!=null)settings["forge.legacyJar"]=Path.GetFileName(jar);var warnings=new List<string>();if(!File.Exists(Path.Combine(install,"eula.txt")))warnings.Add("Minecraft has not created eula.txt yet. The first start will stop until you review and accept Mojang's EULA.");warnings.Add("Verify the imported server's required Java major version and every mod/dependency before starting.");return Task.FromResult(new ModuleExistingServerImportProbe(module.GetServerName(settings),install,settings,warnings));}
+    private static string Resolve(string path){var root=Path.GetFullPath(path);if(File.Exists(Path.Combine(root,"run.bat"))||Directory.EnumerateFiles(root,"forge*.jar",SearchOption.TopDirectoryOnly).Any())return root;var files=Path.Combine(root,"serverfiles");return Directory.Exists(files)?files:root;}
+}

@@ -1,0 +1,63 @@
+{
+  "id": "forge-mc",
+  "name": "Minecraft Forge Server",
+  "version": "1.1.0",
+  "author": "Shenniko",
+  "description": "WindowsGSH module for installing, configuring, and running modern or legacy Minecraft Forge servers.",
+  "url": "https://github.com/WindowsGSH/WindowsGSH.ForgeMC",
+  "homepage": "https://forums.minecraftforge.net/topic/125488-rules-and-frequently-asked-questions-faq/",
+  "repository": "https://github.com/WindowsGSH/WindowsGSH.ForgeMC",
+  "sourceUrl": "https://github.com/WindowsGSH/WindowsGSH.ForgeMC",
+  "color": "#1E8449",
+  "moduleApiVersion": "1.0",
+  "minimumWindowsGshVersion": "0.1.0",
+  "type": "csharp",
+  "entry": "WindowsGSH.Modules.ForgeMC.ForgeMCModule",
+  "entryPoints": { "start": "run.bat", "processName": "java" },
+  "runtime": {
+    "allowsEmbeddedConsole": true,
+    "consoleStrategy": "Redirected",
+    "portIncrements": 1,
+    "queryProtocol": "process",
+    "defaultArguments": "",
+    "stop": { "strategy": "consoleCommands", "commands": ["stop"], "waitMilliseconds": 30000, "killAfterTimeout": true }
+  },
+  "capabilities": { "directConnection": true, "consoleCommands": false },
+  "configFields": [
+    { "key": "server.name", "label": "Server MOTD", "type": "Text", "defaultValue": "Minecraft Forge Server", "required": true, "group": "Server" },
+    { "key": "server.maxPlayers", "label": "Max Players", "type": "Number", "defaultValue": 20, "minimum": 1, "maximum": 1000, "group": "Server" },
+    { "key": "server.levelName", "label": "World Folder Name", "type": "Text", "defaultValue": "world", "required": true, "group": "World" },
+    { "key": "network.ip", "label": "Bind IP", "type": "Text", "defaultValue": "", "group": "Network", "description": "Blank is recommended and lets Minecraft bind normally." },
+    { "key": "network.port", "label": "Game Port", "type": "Port", "defaultValue": 25565, "required": true, "minimum": 1, "maximum": 65535, "group": "Network" },
+    { "key": "query.enabled", "label": "Enable GameSpy Query", "type": "Boolean", "defaultValue": false, "group": "Query" },
+    { "key": "network.queryPort", "label": "Query Port", "type": "Port", "defaultValue": 25565, "minimum": 1, "maximum": 65535, "group": "Query", "visibleWhen": { "key": "query.enabled", "isTruthy": true } },
+    { "key": "rcon.enabled", "label": "Enable RCON", "type": "Boolean", "defaultValue": false, "group": "RCON" },
+    { "key": "network.rconPort", "label": "RCON Port", "type": "Port", "defaultValue": 25575, "minimum": 1, "maximum": 65535, "group": "RCON", "visibleWhen": { "key": "rcon.enabled", "isTruthy": true } },
+    { "key": "rcon.password", "label": "RCON Password", "type": "Password", "defaultValue": "", "group": "RCON", "visibleWhen": { "key": "rcon.enabled", "isTruthy": true }, "description": "Stored in server.properties as required by Minecraft. WindowsGSH does not currently send Minecraft RCON." },
+    { "key": "java.path", "label": "Java Executable", "type": "Path", "defaultValue": "java.exe", "required": true, "group": "Java" },
+    { "key": "java.xms", "label": "Initial Memory", "type": "Text", "defaultValue": "1G", "group": "Java" },
+    { "key": "java.xmx", "label": "Maximum Memory", "type": "Text", "defaultValue": "4G", "group": "Java" },
+    { "key": "forge.launchMode", "label": "Forge Launch Layout", "type": "Select", "defaultValue": "Auto", "required": true, "group": "Forge", "options": ["Auto", "Modern", "LegacyJar"] },
+    { "key": "forge.legacyJar", "label": "Legacy Forge Server JAR", "type": "Text", "defaultValue": "forge.jar", "group": "Forge", "visibleWhen": { "key": "forge.launchMode", "equals": "LegacyJar" } },
+    { "key": "forge.installerJar", "label": "Official Forge Installer JAR", "type": "Path", "defaultValue": "forge-installer.jar", "group": "Installation", "description": "Download the exact installer from files.minecraftforge.net and place it in the server folder before Install/Update." },
+    { "key": "server.additionalJvmArgs", "label": "Additional JVM Arguments", "type": "CommandLine", "defaultValue": "", "group": "Java" },
+    { "key": "server.additionalArguments", "label": "Additional Server Arguments", "type": "CommandLine", "defaultValue": "", "group": "Launch" }
+  ],
+  "ports": [
+    { "id": "game", "name": "Minecraft Game Port", "protocol": "tcp", "configField": "network.port", "required": true },
+    { "id": "query", "name": "Optional GameSpy Query Port", "protocol": "udp", "configField": "network.queryPort", "required": false, "openExternally": false },
+    { "id": "rcon", "name": "Optional RCON Port", "protocol": "tcp", "configField": "network.rconPort", "required": false, "openExternally": false }
+  ],
+  "backupTargets": [
+    { "key": "world", "label": "World", "path": "world", "type": "directory", "required": true },
+    { "key": "properties", "label": "Server Properties", "path": "server.properties", "type": "file", "required": true },
+    { "key": "configs", "label": "Forge and Mod Configuration", "path": "config", "type": "directory" },
+    { "key": "mods", "label": "Installed Mods", "path": "mods", "type": "directory" },
+    { "key": "jvm", "label": "Modern Forge JVM Arguments", "path": "user_jvm_args.txt", "type": "file" },
+    { "key": "operators", "label": "Operators", "path": "ops.json", "type": "file" },
+    { "key": "whitelist", "label": "Whitelist", "path": "whitelist.json", "type": "file" },
+    { "key": "banned-players", "label": "Banned Players", "path": "banned-players.json", "type": "file" },
+    { "key": "banned-ips", "label": "Banned IPs", "path": "banned-ips.json", "type": "file" }
+  ],
+  "addons": []
+}
